@@ -221,6 +221,10 @@
   "zentaoPause": "Tạm dừng",
   "zentaoFinish": "Hoàn thành",
   "zentaoCancelTask": "Hủy task",
+  "zentaoDelete": "Xoá",
+  "zentaoDeleteTitle": "Xoá #{key}?",
+  "zentaoDeleteMessage": "“{title}” sẽ bị xoá trên ZenTao với mọi người. Chỉ admin ZenTao mới khôi phục được từ thùng rác.",
+  "zentaoDeleted": "Đã xoá #{key}",
   "zentaoActionTitle": "{action} #{key}",
   "@zentaoActionTitle": {
     "placeholders": {

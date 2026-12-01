@@ -523,6 +523,26 @@ class ZenTaoClient {
         : const ZenTaoEntity();
   }
 
+  /// Deletes entity [id] of REST collection [type] (`bugs`, `tasks`) via
+  /// `DELETE /{type}/{id}`. ZenTao only soft-deletes it (its `deleted` flag),
+  /// so an admin can still restore it from the recycle bin.
+  Future<void> deleteEntity(String type, String id) async {
+    final res = await _dio.delete<dynamic>('$_v1/$type/$id');
+    final code = res.statusCode ?? 0;
+    // A refusal can still come back 200 with an `error` field.
+    final data = res.data;
+    final refused =
+        (data is Map && data.containsKey('error')) ||
+        (data is String && data.contains('"error"'));
+    if (code >= 400 || refused) {
+      throw DioException.badResponse(
+        statusCode: code,
+        requestOptions: res.requestOptions,
+        response: res,
+      );
+    }
+  }
+
   /// The ids of the products execution [executionId] is linked to
   /// (`GET /executions/{id}`, whose reply lists them under `products`).
   Future<List<String>> executionProducts(String executionId) async {

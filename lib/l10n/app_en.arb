@@ -273,6 +273,31 @@
   "zentaoPause": "Pause",
   "zentaoFinish": "Finish",
   "zentaoCancelTask": "Cancel task",
+  "zentaoDelete": "Delete",
+  "zentaoDeleteTitle": "Delete #{key}?",
+  "@zentaoDeleteTitle": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "zentaoDeleteMessage": "“{title}” is deleted on ZenTao for everyone. Only a ZenTao admin can restore it from the recycle bin.",
+  "@zentaoDeleteMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "zentaoDeleted": "Deleted #{key}",
+  "@zentaoDeleted": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "zentaoActionTitle": "{action} #{key}",
   "@zentaoActionTitle": {
     "placeholders": {
