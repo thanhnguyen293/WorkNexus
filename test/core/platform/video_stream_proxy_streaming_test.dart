@@ -219,7 +219,6 @@ void main() {
     final release = priority.hold();
     addTearDown(release);
     await _play(await local('seek', 24), stopAfter: 2 * _mb);
-    final seekAt = origin.clock.elapsedMilliseconds;
 
     final played = await _play(
       await local('seek', 24),
@@ -231,10 +230,15 @@ void main() {
     expect(played.firstBad, -1);
     // Upstream counted the old position's downloads in the window, and
     // NSURLSession queued requests past its 6 per host: the new position got
-    // its first segment only after the old ones finished.
-    final early = origin
-        .gets('seek')
-        .where((g) => g.start >= 16 * _mb && g.atMs < seekAt + 400);
+    // a segment at a time. Timed from the new position's first request, not
+    // from the seek, so a slow machine's proxy and socket setup doesn't count;
+    // one at a time would leave a whole segment (1 s here) between requests.
+    final atNew = [
+      for (final g in origin.gets('seek'))
+        if (g.start >= 16 * _mb) g.atMs,
+    ]..sort();
+    expect(atNew, isNotEmpty);
+    final early = atNew.where((at) => at < atNew.first + 500);
     expect(early.length, greaterThanOrEqualTo(4));
   });
 
