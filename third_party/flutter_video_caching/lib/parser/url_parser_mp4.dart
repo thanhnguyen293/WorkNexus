@@ -95,6 +95,11 @@ class UrlParserMp4 implements UrlParser {
       RegExpMatch? rangeMatch = exp.firstMatch(headers['range'] ?? '');
       int requestRangeStart = int.tryParse(rangeMatch?.group(1) ?? '0') ?? 0;
       int requestRangeEnd = int.tryParse(rangeMatch?.group(2) ?? '0') ?? -1;
+      // [WorkNexus patch] Claim the window before the length lookup: until
+      // then another connection's [_dropStale] would give way the downloads
+      // this one is about to ask for.
+      _cursorOf[socket]?.pos =
+          requestRangeStart - requestRangeStart % Config.segmentSize;
       // Any request carrying a Range header must be answered with 206. iOS
       // AVPlayer may request `Range: bytes=0-` for normal startup; the previous
       // `start > 0 || end > 0` check returned 200 for `bytes=0-`, which makes
@@ -345,6 +350,7 @@ class UrlParserMp4 implements UrlParser {
     task
       ..priority = Config.playbackPriority
       ..cacheDir = await FileExt.createCachePath(task.uri.generateMd5);
+    _queuedByPlayer[task] = true;
     await VideoProxy.downloadManager.executeTask(task);
     while (!socket.peerClosed) {
       data = await cache(task);
@@ -371,6 +377,11 @@ class UrlParserMp4 implements UrlParser {
   static final Map<String, int> _openStreams = {};
   static final Map<String, Set<_Cursor>> _cursors = {};
   static final Expando<_Cursor> _cursorOf = Expando('cursor');
+
+  /// [WorkNexus patch] Downloads a player queued itself. Only these are
+  /// cancelled once no player wants them; a precache a player raised drops
+  /// back to background and still completes.
+  static final Expando<bool> _queuedByPlayer = Expando('queuedByPlayer');
 
   static String _videoKey(Uri uri) =>
       VideoProxy.urlMatcherImpl.matchCacheKey(uri).toString();
@@ -431,7 +442,10 @@ class UrlParserMp4 implements UrlParser {
     if (lowered.isEmpty) return;
     Timer(Config.abandonGrace, () {
       VideoProxy.downloadManager.cancelWhere(
-        (t) => t.priority < Config.lookAheadPriority && lowered.contains(t),
+        (t) =>
+            t.priority < Config.lookAheadPriority &&
+            _queuedByPlayer[t] == true &&
+            lowered.contains(t),
       );
     });
   }
@@ -563,6 +577,7 @@ class UrlParserMp4 implements UrlParser {
       newTask.cacheDir = await FileExt.createCachePath(newTask.uri.generateMd5);
       if (File(newTask.savePath).existsSync()) continue;
       logD("Asynchronous download start： ${newTask.toString()}");
+      _queuedByPlayer[newTask] = true;
       await VideoProxy.downloadManager.executeTask(newTask);
     }
   }
