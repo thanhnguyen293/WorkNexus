@@ -140,6 +140,9 @@ void main() {
   });
 
   tearDownAll(() async {
+    // A download still running when the server and the cache directory go
+    // away fails and then trips over its deleted `.tmp` file.
+    await _until(() => VideoProxy.downloadManager.allTasks.isEmpty);
     await origin.close();
     if (await dir.exists()) await dir.delete(recursive: true);
   });
