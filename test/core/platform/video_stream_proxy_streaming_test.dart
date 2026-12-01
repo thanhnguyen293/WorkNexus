@@ -271,4 +271,19 @@ void main() {
       expect(origin.gets('kept').where((g) => g.start < 2 * _mb), hasLength(2));
     },
   );
+
+  test('a bounded request fetches nothing past its end', () async {
+    final client = HttpClient();
+    addTearDown(client.close);
+    final req = await client.getUrl(await local('probe', 8));
+    // A short read, like a player's probe before it plays.
+    req.headers.set('range', 'bytes=0-99');
+    final res = await req.close();
+    final body = await res.fold<List<int>>([], (all, c) => all..addAll(c));
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+
+    expect(body, [for (var i = 0; i < 100; i++) _byteAt(i)]);
+    // Upstream's window ran to the end of the file: 8 segments for 100 bytes.
+    expect(origin.gets('probe').map((g) => g.start), [0]);
+  });
 }

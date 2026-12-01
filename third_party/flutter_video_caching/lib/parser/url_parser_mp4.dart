@@ -301,7 +301,12 @@ class UrlParserMp4 implements UrlParser {
       );
 
       _cursorOf[socket]?.pos = startRange;
-      await concurrent(task, headers, totalContentLength);
+      await concurrent(
+        task,
+        headers,
+        totalContentLength,
+        lastByte: rangeResponse.end,
+      );
       Uint8List? data = await _awaitSegment(task, socket);
       if (socket.peerClosed) break;
       if (data == null) {
@@ -537,19 +542,22 @@ class UrlParserMp4 implements UrlParser {
   /// 2 tasks of the video queued wherever they were, so after a seek the old
   /// position's downloads filled the window and the new one got a segment at
   /// a time. Downloads no open connection's window covers any more give way
-  /// (see [_dropStale]).
+  /// (see [_dropStale]). The window stops at [lastByte], the request's own
+  /// end, when it asked for less than the rest of the file: a probe
+  /// (`bytes=0-1`) or a read of the index at the tail needs nothing after it.
   Future<void> concurrent(
     DownloadTask task,
     Map<String, String> headers,
-    int contentLength,
-  ) async {
+    int contentLength, {
+    int? lastByte,
+  }) async {
     _dropStale(_videoKey(task.uri));
     // Unknown total length (head failed): no upper bound to stop at.
     if (contentLength <= 0) return;
     final int span = Config.lookAheadSegments * Config.segmentSize;
-    final int windowEnd = task.startRange + span < contentLength
-        ? task.startRange + span
-        : contentLength;
+    int windowEnd = task.startRange + span;
+    if (windowEnd > contentLength) windowEnd = contentLength;
+    if (lastByte != null && windowEnd > lastByte + 1) windowEnd = lastByte + 1;
     for (int start = task.startRange + Config.segmentSize;
         start < windowEnd;
         start += Config.segmentSize) {
