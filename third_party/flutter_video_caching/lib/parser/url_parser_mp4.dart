@@ -161,12 +161,7 @@ class UrlParserMp4 implements UrlParser {
     int requestRangeEnd,
     Map<String, String> headers,
   ) async {
-    DownloadTask task = DownloadTask(
-      uri: uri,
-      startRange: 0,
-      endRange: 1,
-      headers: headers,
-    );
+    DownloadTask task = contentLengthTask(uri, headers);
     Uint8List? data = await cache(task);
     int contentLength = 0;
     if (data != null) {
@@ -388,6 +383,16 @@ class UrlParserMp4 implements UrlParser {
   /// back to background and still completes.
   static final Expando<bool> _queuedByPlayer = Expando('queuedByPlayer');
 
+  /// [WorkNexus patch] The cache slot that holds a video's length, at a range
+  /// no request can ask for. Upstream kept it in the `bytes=0-1` segment's
+  /// slot, so a player asking for those two bytes got the length's first two
+  /// digits instead.
+  static DownloadTask contentLengthTask(
+    Uri uri,
+    Map<String, Object>? headers,
+  ) =>
+      DownloadTask(uri: uri, startRange: 0, endRange: -1, headers: headers);
+
   static String _videoKey(Uri uri) =>
       VideoProxy.urlMatcherImpl.matchCacheKey(uri).toString();
 
@@ -462,15 +467,10 @@ class UrlParserMp4 implements UrlParser {
     Uri uri,
     Map<String, String> headers,
   ) async {
-    // Store content length in the existing first-segment metadata slot. Range
+    // Store content length in its own cache slot ([contentLengthTask]). Range
     // normalization and tail clamping both need total length, and avoiding a
     // HEAD on every iOS `bytes=0-` request keeps startup cheap.
-    final task = DownloadTask(
-      uri: uri,
-      startRange: 0,
-      endRange: 1,
-      headers: headers,
-    );
+    final task = contentLengthTask(uri, headers);
     final data = await cache(task);
     var contentLength = 0;
     if (data != null) {
@@ -604,15 +604,10 @@ class UrlParserMp4 implements UrlParser {
     int cacheSegments,
   ) async {
     final uri = url.toSafeUri();
-    final contentLengthTask = DownloadTask(
-      uri: uri,
-      startRange: 0,
-      endRange: 1,
-      headers: headers,
-    );
+    final lengthTask = contentLengthTask(uri, headers);
     int contentLength = await head(uri, headers: headers);
     if (contentLength > 0) {
-      await _cacheContentLength(contentLengthTask, contentLength);
+      await _cacheContentLength(lengthTask, contentLength);
     }
     if (contentLength > 0) {
       int segmentSize = contentLength ~/ Config.segmentSize +
@@ -660,15 +655,10 @@ class UrlParserMp4 implements UrlParser {
     StreamController<Map>? _streamController;
     if (progressListen) _streamController = StreamController();
     final uri = url.toSafeUri();
-    final contentLengthTask = DownloadTask(
-      uri: uri,
-      startRange: 0,
-      endRange: 1,
-      headers: headers,
-    );
+    final lengthTask = contentLengthTask(uri, headers);
     int contentLength = await head(uri, headers: headers);
     if (contentLength > 0) {
-      await _cacheContentLength(contentLengthTask, contentLength);
+      await _cacheContentLength(lengthTask, contentLength);
     }
     if (contentLength > 0) {
       int segmentSize = contentLength ~/ Config.segmentSize +

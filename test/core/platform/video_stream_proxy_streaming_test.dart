@@ -286,4 +286,20 @@ void main() {
     // Upstream's window ran to the end of the file: 8 segments for 100 bytes.
     expect(origin.gets('probe').map((g) => g.start), [0]);
   });
+
+  test(
+    'a player\'s two-byte probe gets the video\'s first two bytes',
+    () async {
+      final client = HttpClient();
+      addTearDown(client.close);
+      final req = await client.getUrl(await local('twobytes', 4));
+      req.headers.set('range', 'bytes=0-1');
+      final res = await req.close();
+      final body = await res.fold<List<int>>([], (all, c) => all..addAll(c));
+
+      // Upstream cached the length where these two bytes belong and sent its
+      // first two digits ("40") instead.
+      expect(body, [_byteAt(0), _byteAt(1)]);
+    },
+  );
 }
