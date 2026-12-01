@@ -237,4 +237,31 @@ void main() {
         .where((g) => g.start >= 16 * _mb && g.atMs < seekAt + 400);
     expect(early.length, greaterThanOrEqualTo(4));
   });
+
+  test(
+    'a precache a player raised still completes after the player leaves',
+    () async {
+      final kept = await local('kept', 8); // starts the proxy
+      unawaited(proxy.precache(origin.uri('kept', 8), const {}));
+      await _until(
+        () =>
+            _tasksOf('kept').any((t) => t.status == DownloadStatus.DOWNLOADING),
+      );
+      // A player opens the video, raising the precache's segments, and leaves
+      // before they finish.
+      final client = HttpClient();
+      final req = await client.getUrl(kept);
+      req.headers.set('range', 'bytes=0-');
+      unawaited(req.close().then((_) {}, onError: (Object _) {}));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      client.close(force: true);
+      await _until(() => _tasksOf('kept').isEmpty);
+
+      // Cancelled after the grace period, they would be fetched again here.
+      final played = await _play(kept, stopAfter: 2 * _mb);
+      expect(played.bytes, greaterThanOrEqualTo(2 * _mb));
+      expect(played.firstBad, -1);
+      expect(origin.gets('kept').where((g) => g.start < 2 * _mb), hasLength(2));
+    },
+  );
 }
