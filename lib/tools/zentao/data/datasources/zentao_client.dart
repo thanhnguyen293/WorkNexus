@@ -659,6 +659,9 @@ class ZenTaoClient {
             : Headers.formUrlEncodedContentType,
         listFormat: ListFormat.multi,
         headers: _classicHeaders(token),
+        // A write keeps going server-side after we stop waiting (uploads, CC
+        // mail sent before ZenTao answers), so give up later than a read.
+        receiveTimeout: const Duration(seconds: 120),
       ),
     );
   }
