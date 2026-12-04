@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -296,6 +297,36 @@ void main() {
     expect(find.text('Alpha app'), findsOneWidget);
     expect(find.text('Alpha spec'), findsNothing);
   });
+
+  testWidgets('reopened, the query is selected: one Backspace clears it', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.enterText(find.byType(TextField), 'alpha');
+    await tester.pumpAndSettle();
+    await clickOutside(tester);
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.focusNode?.hasFocus, isTrue);
+    expect(
+      field.controller?.selection,
+      const TextSelection(baseOffset: 0, extentOffset: 5),
+    );
+
+    if (defaultTargetPlatform == TargetPlatform.macOS) {
+      // macOS hands editing keys to the field as selectors.
+      tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .performSelector('deleteBackward:');
+    } else {
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    }
+    await tester.pumpAndSettle();
+    expect(field.controller?.text, isEmpty);
+    expect(find.textContaining('Type a number'), findsOneWidget);
+  }, variant: TargetPlatformVariant.desktop());
 
   testWidgets('clearing the query brings the next search back to All', (
     tester,
