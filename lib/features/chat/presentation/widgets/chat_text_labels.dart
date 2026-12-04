@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../../core/util/markdown_normalize.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/chat_message_reaction.dart';
@@ -113,6 +114,9 @@ final _markdownEscape = RegExp(r'\\([\\`*_{}\[\]()#+\-.!])');
 final _markdownSignal = RegExp(
   r'^\s{0,3}(#{1,6}\s|[-*+]\s+\S|\d+\.\s+\S|>\s|```|\|.*\|)'
   r'|\*\*[^*\n]+\*\*|__[^_\n]+__|`[^`\n]+`|~~[^~\n]+~~'
-  r'|\[[^\]@][^\]]*\]\(https?://',
+  // A label like `[Bug · \[UI\] …]` holds brackets of its own; `[@…` is a
+  // mention.
+  '|(?!\\[[\\]@])$markdownLinkLabel'
+  r'\(https?://',
   multiLine: true,
 );

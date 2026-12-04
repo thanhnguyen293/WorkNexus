@@ -109,4 +109,26 @@ void main() {
 
     expect(opened, 'https://example.com');
   });
+
+  testWidgets('a link whose text holds escaped brackets opens its address', (
+    tester,
+  ) async {
+    String? opened;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: MarkdownText(
+            r'- [Bug #7745 · \[Discovery\] fails](https://z.dev/b.html)',
+            onLinkTap: (url) => opened = url,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Bug #7745 · [Discovery] fails'));
+    await tester.pumpAndSettle();
+
+    expect(opened, 'https://z.dev/b.html');
+  });
 }
