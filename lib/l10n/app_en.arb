@@ -3305,5 +3305,66 @@
   "spotlightKeyClose": "close",
   "spotlightTabAll": "All",
   "spotlightKeyTab": "type",
-  "spotlightGroupPeople": "People"
+  "spotlightGroupPeople": "People",
+  "zentaoSelectRow": "Select",
+  "zentaoSelectAllRows": "Select all",
+  "zentaoBulkSelected": "{count} selected",
+  "@zentaoBulkSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "zentaoClearSelection": "Clear selection",
+  "zentaoBulkAssignTitle": "{count, plural, =1{Assign 1 ticket} other{Assign {count} tickets}}",
+  "@zentaoBulkAssignTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "zentaoBulkAssignSkipped": "{count, plural, =1{1 ticket is skipped: it is closed or cancelled, or a task with no hours left.} other{{count} tickets are skipped: they are closed or cancelled, or tasks with no hours left.}}",
+  "@zentaoBulkAssignSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "zentaoBulkAssignKeepsLeft": "Each task keeps its own hours left.",
+  "zentaoBulkAssignProgress": "Assigning {done} of {total}…",
+  "@zentaoBulkAssignProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "zentaoBulkAssigned": "{count, plural, =1{Assigned 1 ticket to {name}} other{Assigned {count} tickets to {name}}}",
+  "@zentaoBulkAssigned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "zentaoBulkAssignFailed": "{count, plural, =1{1 couldn't be assigned: {keys}} other{{count} couldn't be assigned: {keys}}}",
+  "@zentaoBulkAssignFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "keys": {
+        "type": "String"
+      }
+    }
+  }
 }

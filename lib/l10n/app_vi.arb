@@ -2084,5 +2084,15 @@
   "spotlightKeyClose": "đóng",
   "spotlightTabAll": "Tất cả",
   "spotlightKeyTab": "đổi loại",
-  "spotlightGroupPeople": "Người dùng"
+  "spotlightGroupPeople": "Người dùng",
+  "zentaoSelectRow": "Chọn",
+  "zentaoSelectAllRows": "Chọn tất cả",
+  "zentaoBulkSelected": "Đã chọn {count}",
+  "zentaoClearSelection": "Bỏ chọn",
+  "zentaoBulkAssignTitle": "{count, plural, other{Giao {count} ticket}}",
+  "zentaoBulkAssignSkipped": "{count, plural, other{Bỏ qua {count} ticket: đã đóng hoặc đã huỷ, hoặc là task không còn giờ.}}",
+  "zentaoBulkAssignKeepsLeft": "Mỗi task giữ nguyên số giờ còn lại của nó.",
+  "zentaoBulkAssignProgress": "Đang giao {done}/{total}…",
+  "zentaoBulkAssigned": "{count, plural, other{Đã giao {count} ticket cho {name}}}",
+  "zentaoBulkAssignFailed": "{count, plural, other{{count} ticket không giao được: {keys}}}"
 }
