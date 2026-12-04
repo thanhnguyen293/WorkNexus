@@ -1351,6 +1351,8 @@
   "chatSeeAll": "See all",
   "chatFilesAndMedia": "Files & media",
   "chatNoMedia": "No photos or videos yet",
+  "chatMediaShowStickers": "Show stickers",
+  "chatMediaShowStickersHint": "Among the photos, in every chat",
   "chatNoFiles": "No files yet",
   "chatFilesLoadedHint": "From the messages loaded on this computer; scroll up in the chat to load older ones.",
   "chatPlay": "Play",

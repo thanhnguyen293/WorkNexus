@@ -995,6 +995,8 @@
   "chatSeeAll": "Xem tất cả",
   "chatFilesAndMedia": "File & phương tiện",
   "chatNoMedia": "Chưa có ảnh hoặc video nào",
+  "chatMediaShowStickers": "Hiện sticker",
+  "chatMediaShowStickersHint": "Cùng với ảnh, trong mọi cuộc trò chuyện",
   "chatNoFiles": "Chưa có file nào",
   "chatFilesLoadedHint": "Từ các tin nhắn đã tải về máy; cuộn lên trong đoạn chat để tải thêm tin cũ.",
   "chatPlay": "Phát",
