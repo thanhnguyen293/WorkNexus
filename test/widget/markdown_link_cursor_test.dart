@@ -131,4 +131,36 @@ void main() {
 
     expect(opened, 'https://z.dev/b.html');
   });
+
+  testWidgets('a link and a mention in a selection area show the hand', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: SelectionArea(
+            child: MarkdownText(
+              '**hi** [the docs](https://example.com) [@Thanh](@#40)',
+              onLinkTap: (_) {},
+              isPlainLink: (url) => url.startsWith('@#'),
+            ),
+          ),
+        ),
+      ),
+    );
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+
+    for (final label in ['the docs', '@Thanh']) {
+      await mouse.moveTo(tester.getCenter(find.text(label)));
+      await tester.pump();
+      expect(
+        RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+        SystemMouseCursors.click,
+        reason: label,
+      );
+    }
+  });
 }
