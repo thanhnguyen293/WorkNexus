@@ -466,12 +466,12 @@ class ZenTaoClient {
   }
 
   /// A classic `{path}.json` page's payload (a map or a list), for what
-  /// REST v1 lacks — e.g. a document's history.
-  Future<Object?> getClassicJson(String path) async {
+  /// REST v1 lacks — e.g. a document's history; [q] adds GET parameters.
+  Future<Object?> getClassicJson(String path, [Map<String, String>? q]) async {
     final token = await _ensureToken();
     final res = await _dio.get<dynamic>(
       '$baseUrl/$path.json',
-      queryParameters: {'zentaosid': token},
+      queryParameters: {...?q, 'zentaosid': token},
     );
     return _classicPayload(res.data);
   }
