@@ -6,6 +6,7 @@ import '../../../../core/di/providers.dart';
 import '../../../../core/domain/entities/account.dart';
 import '../../../../core/domain/value_objects/provider_type.dart';
 import '../../../../core/navigation/navigation_providers.dart';
+import '../../../../core/util/fold_text.dart';
 import '../../domain/entities/zentao_chat_hit.dart';
 import '../../domain/entities/zentao_person.dart';
 import '../../domain/entities/zentao_search_hit.dart';
@@ -112,13 +113,22 @@ final zentaoSpotlightPeopleProvider = FutureProvider<ZenTaoPeopleSource>((
   ]);
 });
 
+/// Builds Spotlight's index, remembering the text it folded. Folding the
+/// synced tickets' titles takes longer than a frame, and the index is built
+/// again on each opening, as each source is read again, and on every change
+/// of the tickets. Unlike the index, it outlives the dialog, so an opening
+/// folds only what changed since the last.
+final zentaoSpotlightIndexBuilderProvider = Provider<BuildZenTaoSearchIndex>(
+  (ref) => BuildZenTaoSearchIndex(memo: FoldTextMemo()),
+);
+
 /// Everything Spotlight searches locally, folded once per change of the data
 /// rather than per keystroke.
 final zentaoSpotlightIndexProvider = Provider.autoDispose<ZenTaoSearchIndex>((
   ref,
 ) {
   final accounts = ref.watch(zentaoSpotlightAccountsProvider);
-  return const BuildZenTaoSearchIndex()(
+  return ref.watch(zentaoSpotlightIndexBuilderProvider)(
     accounts: [for (final a in accounts) (id: a.id, label: a.handle)],
     tickets: ref.watch(ticketsProvider).asData?.value ?? const [],
     people:

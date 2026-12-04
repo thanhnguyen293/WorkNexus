@@ -13,9 +13,16 @@ import '../value_objects/zentao_search_index.dart';
 /// executions per project on demand, so the tickets are the only local record
 /// of them).
 class BuildZenTaoSearchIndex {
-  const BuildZenTaoSearchIndex();
+  /// With a [memo], a build folds only what the build before did not: the
+  /// index is built again whenever a source changes, mostly over the same
+  /// text. Without one, every build folds everything.
+  const BuildZenTaoSearchIndex({this.memo});
 
-  static const _fold = FoldText();
+  final FoldTextMemo? memo;
+
+  static const _plain = FoldText();
+
+  String _fold(String text) => memo?.call(text) ?? _plain(text);
 
   ZenTaoSearchIndex call({
     required List<ZenTaoSearchAccount> accounts,
@@ -35,7 +42,7 @@ class BuildZenTaoSearchIndex {
       for (final p in projects)
         if (ids.contains(p.accountId)) '${p.accountId}:${p.id}': p.name,
     };
-    return ZenTaoSearchIndex(
+    final index = ZenTaoSearchIndex(
       accounts: accounts,
       tickets: [
         for (final t in ours)
@@ -72,6 +79,8 @@ class BuildZenTaoSearchIndex {
             ZenTaoSearchEntry(ZenTaoSearchHit.project(p), text: _fold(p.name)),
       ],
     );
+    memo?.sweep();
+    return index;
   }
 
   /// One entry per execution a ticket names, the most recently changed

@@ -23,7 +23,7 @@ import 'zentao_spotlight_tabs.dart';
 /// kind. ↑/↓ move through the results, Tab / Shift+Tab through the tabs,
 /// Enter picks a result (the dialog closes with it), Esc clears the field and
 /// then closes. However it closed, it reopens on the query, tab and results
-/// it was left with.
+/// it was left with, the query selected.
 class ZenTaoSpotlightDialog extends ConsumerStatefulWidget {
   const ZenTaoSpotlightDialog({super.key});
 
@@ -48,10 +48,13 @@ class _ZenTaoSpotlightDialogState extends ConsumerState<ZenTaoSpotlightDialog> {
   @override
   void initState() {
     super.initState();
+    // The query it reopens on is selected, so the next keystroke replaces it,
+    // as in macOS Spotlight. The field's own select-all-on-focus skips
+    // autofocus, so it is set here.
     final query = ref.read(zentaoSpotlightQueryProvider);
     _controller.value = TextEditingValue(
       text: query,
-      selection: TextSelection.collapsed(offset: query.length),
+      selection: TextSelection(baseOffset: 0, extentOffset: query.length),
     );
     refreshZenTaoSpotlight(ref);
   }
