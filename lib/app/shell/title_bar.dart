@@ -12,6 +12,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/quick_settings_button.dart';
 import '../../features/chat/presentation/widgets/chat_trust_debug_button.dart';
 import '../../features/chat/presentation/widgets/chat_typing_debug_button.dart';
+import '../../features/holiday_effects/presentation/widgets/holiday_title_decoration.dart';
 import '../../tools/zentao/presentation/spotlight/zentao_spotlight_button.dart';
 import 'desktop_window_buttons.dart';
 import 'workspace_breadcrumb.dart';
@@ -50,9 +51,13 @@ class TitleBar extends ConsumerWidget {
           const WorkspaceBreadcrumb(),
           SizedBox(width: s.md),
           Expanded(
-            child: isDesktop
-                ? const DragToMoveArea(child: SizedBox.expand())
-                : const SizedBox.shrink(),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const HolidayTitleDecoration(),
+                if (isDesktop) const DragToMoveArea(child: SizedBox.expand()),
+              ],
+            ),
           ),
           SizedBox(width: s.md),
           const DebugCelebrateButton(),

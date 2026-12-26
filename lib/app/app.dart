@@ -11,8 +11,8 @@ import '../core/settings/app_settings.dart';
 import '../core/theme/app_palette.dart';
 import '../core/theme/app_theme.dart';
 import '../core/widgets/app_toast_host.dart';
-import '../core/widgets/celebration_overlay.dart';
 import '../l10n/app_localizations.dart';
+import 'shell/app_effects.dart';
 import 'shell/app_shell.dart';
 
 /// The light and dark [ThemeData] for the current appearance settings.
@@ -97,7 +97,7 @@ class WorkNexusApp extends ConsumerWidget {
         // Above the navigator, so a show also plays over an open dialog.
         // Toasts too: over dialogs, and over the title bar's edge if need be.
         builder: (context, child) => AppToastLayer(
-          child: CelebrationOverlay(child: child ?? const SizedBox.shrink()),
+          child: AppEffects(child: child ?? const SizedBox.shrink()),
         ),
         home: const AppShell(),
       ),

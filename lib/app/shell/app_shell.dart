@@ -20,6 +20,7 @@ import '../../features/chat/presentation/widgets/sticker_import_listener.dart';
 import '../../features/chat/presentation/widgets/ticket_link_handler.dart';
 import '../../features/connections/presentation/widgets/local_cache_quick_settings.dart';
 import '../../features/connections/presentation/widgets/zentao_profile_startup.dart';
+import '../../features/holiday_effects/presentation/widgets/holiday_quick_settings.dart';
 import '../../features/notifications/presentation/widgets/notification_alerts.dart';
 import '../../features/notifications/presentation/widgets/notifications_panel.dart';
 import '../../features/panic_switch/presentation/widgets/panic_switch_listener.dart';
@@ -131,6 +132,7 @@ class AppShell extends ConsumerWidget {
                                       const DetailOverlay(),
                                       const QuickSettingsSidePanel(
                                         generalSections: [
+                                          HolidayQuickSettings(),
                                           LocalCacheQuickSettings(),
                                         ],
                                         chatSections: [

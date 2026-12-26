@@ -9,7 +9,7 @@ import '../theme/app_spacing.dart';
 import '../widgets/celebration_overlay.dart';
 import '../widgets/hover_surface.dart';
 
-/// Debug builds only: sets off the "bug resolved" fireworks on demand, so the
+/// Debug and profile builds only: sets off the "bug resolved" fireworks on demand, so the
 /// show can be tried without resolving a real bug. Release builds get
 /// nothing (the tooltip is a developer string, not localised, for that
 /// reason).
@@ -18,10 +18,10 @@ class DebugCelebrateButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!kDebugMode) return const SizedBox.shrink();
+    if (kReleaseMode) return const SizedBox.shrink();
     final s = context.spacing;
     return Tooltip(
-      message: 'Debug: test fireworks',
+      message: 'Debug: test celebration',
       child: HoverSurface(
         onTap: () => ref.read(celebrationProvider.notifier).celebrate(),
         width: s.xl5 + s.xs,
