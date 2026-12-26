@@ -22,9 +22,16 @@ final celebrationProvider = NotifierProvider<CelebrationController, int>(
 /// It never takes the pointer, and is skipped when the system asks for
 /// reduced motion.
 class CelebrationOverlay extends ConsumerStatefulWidget {
-  const CelebrationOverlay({super.key, required this.child});
+  const CelebrationOverlay({
+    super.key,
+    this.fireworks = true,
+    required this.child,
+  });
 
   final Widget child;
+
+  /// Off while something else marks a celebration (a holiday's own burst).
+  final bool fireworks;
 
   @override
   ConsumerState<CelebrationOverlay> createState() => _CelebrationOverlayState();
@@ -45,6 +52,7 @@ class _CelebrationOverlayState extends ConsumerState<CelebrationOverlay>
   }
 
   void _start(int seed) {
+    if (!widget.fireworks) return;
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
     final size = MediaQuery.sizeOf(context);
     setState(() => _sparks = fireworkSparks(size, seed: seed));
