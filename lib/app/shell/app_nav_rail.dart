@@ -11,6 +11,7 @@ import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/tools/tool_registry_provider.dart';
 import '../../features/app_update/presentation/widgets/update_rail_button.dart';
+import '../../features/holiday_effects/presentation/widgets/holiday_rail_decoration.dart';
 import '../../features/mini_apps/presentation/widgets/mini_app_rail_section.dart';
 import '../../features/notifications/presentation/widgets/notifications_rail_button.dart';
 import 'rail_account_button.dart';
@@ -124,76 +125,80 @@ class _AppNavRailState extends ConsumerState<AppNavRail> {
         color: c.titleBar,
         border: Border(right: context.hairlineSide),
       ),
-      padding: EdgeInsets.symmetric(vertical: s.md),
-      child: LayoutBuilder(
-        builder: (context, rail) => Column(
-          children: [
-            const RailWorkspaceButton(),
-            const RailChatButton(),
-            const RailSectionButtons(),
-            Divider(
-              height: s.lg,
-              indent: s.md,
-              endIndent: s.md,
-              color: c.border,
-            ),
-            // The accounts take what they need (up to half the rail, then
-            // they scroll); the mini apps fill the rest. Not two flex
-            // children: a flex split gives each its share even when the
-            // accounts need less.
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: rail.maxHeight / 2),
-              child: ListView.builder(
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                itemCount: sorted.length,
-                itemBuilder: (context, i) {
-                  final account = sorted[i];
-                  final isSelected =
-                      !miniAppOnScreen &&
-                      switch (nav.rail) {
-                        AccountTarget(:final accountId) =>
-                          accountId == account.id,
-                        WorkspaceTarget() ||
-                        ChatTarget() ||
-                        SettingsTarget() => false,
-                      };
-                  final hasDuplicate =
-                      (providerCounts[account.providerType] ?? 0) > 1;
-                  final module = registry[account.providerType];
+      child: HolidayRailDecoration(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: s.md),
+          child: LayoutBuilder(
+            builder: (context, rail) => Column(
+              children: [
+                const RailWorkspaceButton(),
+                const RailChatButton(),
+                const RailSectionButtons(),
+                Divider(
+                  height: s.lg,
+                  indent: s.md,
+                  endIndent: s.md,
+                  color: c.border,
+                ),
+                // The accounts take what they need (up to half the rail, then
+                // they scroll); the mini apps fill the rest. Not two flex
+                // children: a flex split gives each its share even when the
+                // accounts need less.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: rail.maxHeight / 2),
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    itemCount: sorted.length,
+                    itemBuilder: (context, i) {
+                      final account = sorted[i];
+                      final isSelected =
+                          !miniAppOnScreen &&
+                          switch (nav.rail) {
+                            AccountTarget(:final accountId) =>
+                              accountId == account.id,
+                            WorkspaceTarget() ||
+                            ChatTarget() ||
+                            SettingsTarget() => false,
+                          };
+                      final hasDuplicate =
+                          (providerCounts[account.providerType] ?? 0) > 1;
+                      final module = registry[account.providerType];
 
-                  return RailAccountButton(
-                    account: account,
-                    isSelected: isSelected,
-                    hasDuplicateProvider: hasDuplicate,
-                    onTap: () {
-                      if (module != null) {
-                        ref
-                            .read(appNavProvider.notifier)
-                            .selectAccount(account.id, module: module);
-                      }
+                      return RailAccountButton(
+                        account: account,
+                        isSelected: isSelected,
+                        hasDuplicateProvider: hasDuplicate,
+                        onTap: () {
+                          if (module != null) {
+                            ref
+                                .read(appNavProvider.notifier)
+                                .selectAccount(account.id, module: module);
+                          }
+                        },
+                      );
                     },
-                  );
-                },
-              ),
+                  ),
+                ),
+                Divider(
+                  height: s.md,
+                  indent: s.md,
+                  endIndent: s.md,
+                  color: c.border,
+                ),
+                const MiniAppRailSection(),
+                Divider(
+                  height: s.md,
+                  indent: s.md,
+                  endIndent: s.md,
+                  color: c.border,
+                ),
+                const NotificationsRailButton(),
+                const UpdateRailButton(),
+                const RailSettingsButton(),
+              ],
             ),
-            Divider(
-              height: s.md,
-              indent: s.md,
-              endIndent: s.md,
-              color: c.border,
-            ),
-            const MiniAppRailSection(),
-            Divider(
-              height: s.md,
-              indent: s.md,
-              endIndent: s.md,
-              color: c.border,
-            ),
-            const NotificationsRailButton(),
-            const UpdateRailButton(),
-            const RailSettingsButton(),
-          ],
+          ),
         ),
       ),
     );
