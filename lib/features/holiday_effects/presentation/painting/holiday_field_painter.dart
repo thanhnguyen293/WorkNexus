@@ -27,8 +27,8 @@ class HolidayFieldPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final scene = field.scene;
     final colors = scene.colorsFor(dark: dark);
-    // Over the content, so what drifts stays faint enough to read through.
-    final strength = field.full ? 0.7 : 0.55;
+    // At their clearest, by the edge they come in from.
+    final strength = field.full ? 0.85 : 0.7;
     for (final p in field.drifting) {
       final wave = math.sin(clock.time * p.swayRate + p.phase) * p.sway;
       final across = scene.drift == HolidayDrift.across;
@@ -36,7 +36,7 @@ class HolidayFieldPainter extends CustomPainter {
         canvas,
         p,
         colors[p.color % colors.length],
-        strength * _edgeFade(p.at.dy, size.height, scene),
+        strength * field.presence(p),
         at: p.at + (across ? Offset(0, wave) : Offset(wave, 0)),
       );
     }
@@ -83,15 +83,6 @@ class HolidayFieldPainter extends CustomPainter {
       if (whole) canvas.restore();
     });
   }
-
-  /// Pieces come and go softly at the end they leave by; snow lands instead.
-  double _edgeFade(double y, double height, HolidayScene scene) =>
-      switch (scene.drift) {
-        HolidayDrift.fall when scene.settles => 1.0,
-        HolidayDrift.fall => ((height - y) / 50).clamp(0.0, 1.0),
-        HolidayDrift.rise => (y / 140).clamp(0.0, 1.0),
-        HolidayDrift.across => 1.0,
-      };
 
   void _paintBank(Canvas canvas, Size size) {
     final bank = Path()..moveTo(-2, size.height + 2);

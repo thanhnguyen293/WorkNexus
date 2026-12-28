@@ -18,6 +18,30 @@ void main() {
   }
 
   for (final holiday in Holiday.values) {
+    test('${holiday.name}: a piece comes in clear and only fades', () {
+      final f = field(holiday);
+      run(f, 60);
+      f.step(1);
+      final p = f.drifting.last;
+      expect(f.presence(p), greaterThan(0.5));
+
+      var before = f.presence(p);
+      var middle = 1.0;
+      for (var i = 0; i < 2000 && f.drifting.contains(p); i++) {
+        f.step(1 / 30);
+        final now = f.presence(p);
+        expect(now, lessThanOrEqualTo(before));
+        before = now;
+        final halfway = f.scene.drift == HolidayDrift.across
+            ? (p.at.dx - 600).abs() < 10
+            : (p.at.dy - 350).abs() < 10;
+        if (halfway) middle = now;
+      }
+      expect(f.drifting, isNot(contains(p)));
+      expect(middle, lessThan(0.15));
+      expect(before, lessThan(0.15));
+    });
+
     test('${holiday.name}: pieces keep coming but never pile up', () {
       final f = field(holiday);
       run(f, 120);
