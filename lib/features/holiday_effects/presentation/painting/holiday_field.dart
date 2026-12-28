@@ -61,6 +61,15 @@ class HolidayField {
   /// Off the edges, far enough for the largest piece to be out of sight.
   static const _margin = 60.0;
 
+  /// A piece shows in full for the first [_fadeFrom] of its way across the
+  /// window and is gone by [_fadeTo], so it never moves strongly over what the
+  /// user is reading.
+  static const _fadeFrom = 0.05;
+  static const _fadeTo = 0.65;
+
+  /// What is left of a flake as it lands, enough to join the bank.
+  static const _landing = 0.12;
+
   /// The window area the rates are given for, and how far they stretch.
   static const _usualArea = 700000.0;
 
@@ -159,7 +168,8 @@ class HolidayField {
         ),
         HolidayDrift.across => Offset(
           fromLeft ? -40 : _size.width + 40,
-          _between(0.1, 0.6) * _size.height,
+          // Above most of the content.
+          _between(0.08, 0.35) * _size.height,
         ),
       },
       scale: _between(scene.scale.$1, scene.scale.$2),
@@ -176,12 +186,24 @@ class HolidayField {
     );
   }
 
-  bool _gone(DriftingPiece p) => switch (scene.drift) {
-    HolidayDrift.fall => p.at.dy > _size.height + _margin,
-    HolidayDrift.rise => p.at.dy < -_margin,
-    HolidayDrift.across =>
-      p.at.dx < -_margin || p.at.dx > _size.width + _margin,
-  };
+  /// How strongly [p] shows, 1 to 0: clear as it comes in, fading along its
+  /// way.
+  double presence(DriftingPiece p) {
+    final way = switch (scene.drift) {
+      HolidayDrift.fall => p.at.dy / _size.height,
+      HolidayDrift.rise => 1 - p.at.dy / _size.height,
+      HolidayDrift.across when p.velocity.dx < 0 => 1 - p.at.dx / _size.width,
+      HolidayDrift.across => p.at.dx / _size.width,
+    };
+    final left =
+        1 - ((way - _fadeFrom) / (_fadeTo - _fadeFrom)).clamp(0.0, 1.0);
+    // Squared: most of it goes early, before the middle of the window.
+    return math.max(left * left, scene.settles ? _landing : 0.0);
+  }
+
+  /// Faded out; or, for snow, past the bottom after the window shrank.
+  bool _gone(DriftingPiece p) =>
+      presence(p) <= 0 || p.at.dy > _size.height + _margin;
 
   /// Whether [p] has landed on the bank, which it then adds to.
   bool _settled(DriftingPiece p) {
