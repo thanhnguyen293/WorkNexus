@@ -1,7 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/usecases/count_unread_chats.dart';
 import '../../domain/usecases/find_first_unread.dart';
 import 'chat_providers.dart';
+
+/// How many of the listed chats have something unread, for the account the
+/// list shows.
+final chatUnreadChatsProvider = Provider.autoDispose<int>((ref) {
+  final accountId = ref.watch(selectedChatAccountIdProvider);
+  if (accountId == null) return 0;
+  return const CountUnreadChats()(
+    ref.watch(chatConversationsProvider(accountId)).asData?.value ?? const [],
+  );
+});
 
 /// The first message that was unread when the chat opened (its gid), over
 /// which the list draws "New messages"; null when there was none. Looked for

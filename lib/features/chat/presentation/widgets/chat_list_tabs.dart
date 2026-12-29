@@ -5,6 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/value_objects/chat_list_tab.dart';
 import '../providers/chat_providers.dart';
+import '../providers/chat_unread_providers.dart';
 import 'chat_tab_chip.dart';
 
 /// Above the chat list: all chats, the unread ones (and how many), groups,

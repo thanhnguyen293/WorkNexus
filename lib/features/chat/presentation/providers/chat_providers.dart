@@ -22,7 +22,6 @@ import '../../domain/repositories/link_preview_repository.dart';
 import '../../domain/usecases/build_reply_thread.dart';
 import '../../domain/usecases/count_badge_unread.dart';
 import '../../domain/usecases/count_online_members.dart';
-import '../../domain/usecases/count_unread_chats.dart';
 import '../../domain/usecases/load_link_preview.dart';
 import '../../domain/value_objects/chat_connection_status.dart';
 import '../../domain/value_objects/chat_list_tab.dart';
@@ -174,16 +173,6 @@ final selectedChatGidProvider = StateProvider.family<String?, String>((
 final chatListTabProvider = StateProvider<ChatListTab>(
   (ref) => ChatListTab.all,
 );
-
-/// How many of the listed chats have something unread, for the account the
-/// list shows.
-final chatUnreadChatsProvider = Provider.autoDispose<int>((ref) {
-  final accountId = ref.watch(selectedChatAccountIdProvider);
-  if (accountId == null) return 0;
-  return const CountUnreadChats()(
-    ref.watch(chatConversationsProvider(accountId)).asData?.value ?? const [],
-  );
-});
 
 /// The chat list filter text.
 final chatSearchProvider = StateProvider<String>((ref) => '');
