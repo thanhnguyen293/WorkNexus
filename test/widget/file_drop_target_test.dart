@@ -190,19 +190,26 @@ void main() {
       child: const SizedBox.expand(),
     );
 
-    Future<void> pump(WidgetTester tester, List<Widget> layers) =>
-        tester.pumpWidget(
-          MaterialApp(
-            theme: buildAppTheme(
-              variant: AppThemeVariant.light,
-              surface: SurfaceStyle.outline,
-              density: AppDensity.comfortable,
-            ),
-            home: Scaffold(
-              body: Stack(fit: StackFit.expand, children: layers),
-            ),
+    Future<void> pump(WidgetTester tester, List<Widget> layers) {
+      // Windows sends physical pixels, the others logical ones; at a ratio
+      // of 1 the points below are the same on all.
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(800, 600);
+      addTearDown(tester.view.reset);
+      return tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(
+            variant: AppThemeVariant.light,
+            surface: SurfaceStyle.outline,
+            density: AppDensity.comfortable,
           ),
-        );
+          home: Scaffold(
+            body: Stack(fit: StackFit.expand, children: layers),
+          ),
+        ),
+      );
+    }
 
     double hint(WidgetTester tester, String text) => tester
         .widget<AnimatedOpacity>(
