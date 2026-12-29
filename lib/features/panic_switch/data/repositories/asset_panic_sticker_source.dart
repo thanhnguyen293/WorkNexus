@@ -8,7 +8,7 @@ import '../../domain/repositories/panic_sticker_source.dart';
 class AssetPanicStickerSource implements PanicStickerSource {
   AssetPanicStickerSource(this._bundle);
 
-  static const _asset = 'assets/stickers/WorkNexus/thay_vo.png';
+  static const _asset = 'assets/stickers/WorkNexus/hop_thoi.png';
 
   final AssetBundle _bundle;
 
