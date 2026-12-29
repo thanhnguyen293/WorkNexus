@@ -8,6 +8,7 @@ import '../../../../core/di/providers.dart';
 import '../../../../core/domain/entities/account.dart';
 import '../../../../core/domain/value_objects/provider_type.dart';
 import '../../../../core/error/result.dart';
+import '../../../../core/navigation/saved_place.dart';
 import '../../../../core/platform/app_icon_badge.dart';
 import '../../../../core/platform/desktop_notifier.dart';
 import '../../../../core/settings/app_settings.dart';
@@ -73,7 +74,9 @@ final chatAccountsProvider = Provider<List<Account>>((ref) {
 });
 
 /// The account the user picked in the chat view (null = not picked yet).
-final pickedChatAccountProvider = StateProvider<String?>((ref) => null);
+final pickedChatAccountProvider = StateProvider<String?>(
+  (ref) => ref.read(savedPlaceProvider)?.chatAccountId,
+);
 
 /// The account the chat view shows: the picked one while it still exists,
 /// else the first ZenTao account.
@@ -159,9 +162,13 @@ final chatBadgeUnreadProvider = Provider<int>((ref) {
 });
 
 /// The open chat of each account.
-final selectedChatGidProvider = StateProvider.family<String?, String>(
-  (ref, accountId) => null,
-);
+final selectedChatGidProvider = StateProvider.family<String?, String>((
+  ref,
+  accountId,
+) {
+  final saved = ref.read(savedPlaceProvider);
+  return saved?.chatAccountId == accountId ? saved?.chatGid : null;
+});
 
 /// The tab selected above the chat list.
 final chatListTabProvider = StateProvider<ChatListTab>(

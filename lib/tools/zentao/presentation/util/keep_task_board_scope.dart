@@ -7,6 +7,7 @@ import '../../../../core/navigation/navigation_providers.dart';
 import '../../../../core/settings/app_settings.dart';
 import '../../../../shared/board/presentation/providers/board_providers.dart';
 import '../providers/zentao_board_providers.dart';
+import '../providers/zentao_recent_scopes_providers.dart';
 
 /// Whether the Tasks board of [account] at [location] has its execution:
 /// ZenTao lists tasks per execution only, so that is the one place a task
@@ -23,7 +24,8 @@ bool taskBoardHasExecution(
 }
 
 /// Keeps the Tasks board of [account] on an execution, as the old board was
-/// (it only opened on one): the one picked while it still is; else a pinned
+/// (it only opened on one): the one picked while it still is; else the one
+/// it was on when the app closed; else a pinned
 /// execution of the account (the scope's own when it is pinned); else the
 /// first execution of the first project, loaded on demand. With none of
 /// those the section asks the user to pick one. Never a project: it holds
@@ -38,14 +40,21 @@ void keepTaskBoardScope(
   if (!TickerMode.valuesOf(context).enabled) return;
   if (taskBoardHasExecution(ref, account, location)) return;
 
+  // Back where the app was closed: the scope is known, what else it takes to
+  // open the execution is in the recents.
+  final recent = ref
+      .read(zentaoRecentExecutionsProvider(account.id))
+      .where((e) => e.executionId == location.scopeId)
+      .firstOrNull;
   final pinned = ref
       .read(appSettingsProvider)
       .pinnedExecutions
       .where((e) => e.accountId == account.id)
       .toList();
   final ProviderExecution pick;
-  if (pinned.isNotEmpty) {
+  if (recent != null || pinned.isNotEmpty) {
     final e =
+        recent ??
         pinned.where((e) => e.executionId == location.scopeId).firstOrNull ??
         pinned.first;
     pick = ProviderExecution(

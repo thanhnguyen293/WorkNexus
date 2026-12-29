@@ -9,16 +9,26 @@ import 'navigation_providers.dart';
 class RailAccountMemory extends Notifier<Map<ProviderType, String>> {
   @override
   Map<ProviderType, String> build() {
-    ref.listen(appNavProvider.select((s) => s.rail), (_, rail) {
-      if (rail case AccountTarget(:final accountId)) {
-        final accounts = ref.read(sortedActiveAccountsProvider);
-        final account = accounts.where((a) => a.id == accountId).firstOrNull;
-        if (account != null && state[account.providerType] != accountId) {
-          state = {...state, account.providerType: accountId};
-        }
+    void remember() => state = _withShown(state);
+    ref
+      ..listen(appNavProvider.select((s) => s.rail), (_, _) => remember())
+      // The app may start on an account, before the accounts are loaded.
+      ..listen(sortedActiveAccountsProvider, (_, _) => remember());
+    return _withShown(const {});
+  }
+
+  /// [memory] with the account on screen, if any, as its tool's last.
+  Map<ProviderType, String> _withShown(Map<ProviderType, String> memory) {
+    if (ref.read(appNavProvider).rail case AccountTarget(:final accountId)) {
+      final account = ref
+          .read(sortedActiveAccountsProvider)
+          .where((a) => a.id == accountId)
+          .firstOrNull;
+      if (account != null && memory[account.providerType] != accountId) {
+        return {...memory, account.providerType: accountId};
       }
-    }, fireImmediately: true);
-    return const {};
+    }
+    return memory;
   }
 }
 

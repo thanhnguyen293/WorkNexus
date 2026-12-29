@@ -7,6 +7,7 @@ import '../domain/entities/workspace.dart';
 import '../settings/app_settings.dart';
 import 'app_nav_controller.dart';
 import 'app_nav_state.dart';
+import 'saved_place.dart';
 import 'ticket_editor_route.dart';
 
 export 'app_nav_controller.dart';
@@ -95,13 +96,15 @@ final quickSettingsOpenProvider = StateProvider<bool>((ref) => false);
 /// Hidden developer log panel, opened from the title-bar settings trigger.
 final talkerDebugOpenProvider = StateProvider<bool>((ref) => false);
 
-/// The workspace the user joined. Null means default to the first workspace.
+/// The workspace the user joined, kept across restarts. Null means default to the first workspace.
 ///
 /// Holds only the user's choice and watches nothing: deriving it from
 /// [workspacesProvider] would recreate it — dropping the choice — every time
 /// any workspace changes. Read [activeWorkspaceProvider] for the workspace in
 /// effect, which falls back to the first one when the choice is gone.
-final activeWorkspaceIdProvider = StateProvider<String?>((ref) => null);
+final activeWorkspaceIdProvider = StateProvider<String?>(
+  (ref) => ref.read(savedPlaceProvider)?.workspaceId,
+);
 
 /// The currently active workspace entity.
 final activeWorkspaceProvider = Provider<Workspace?>((ref) {

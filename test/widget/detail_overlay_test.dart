@@ -15,6 +15,7 @@ import 'package:work_nexus/core/domain/value_objects/provider_type.dart';
 import 'package:work_nexus/core/domain/value_objects/unified_status.dart';
 import 'package:work_nexus/core/error/result.dart';
 import 'package:work_nexus/core/navigation/navigation_providers.dart';
+import 'package:work_nexus/core/navigation/saved_place.dart';
 import 'package:work_nexus/core/theme/app_palette.dart';
 import 'package:work_nexus/core/theme/app_theme.dart';
 import 'package:work_nexus/core/tools/tool_module.dart';
@@ -86,6 +87,7 @@ void main() {
   Future<AppNavController> pump(
     WidgetTester tester, {
     double width = 1440,
+    SavedPlace? saved,
   }) async {
     tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1;
@@ -93,6 +95,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          savedPlaceProvider.overrideWithValue(saved),
           toolRegistryProvider.overrideWithValue(const {
             ProviderType.github: _FakeModule(),
           }),
@@ -139,6 +142,25 @@ void main() {
 
   double listWidth(WidgetTester tester) =>
       tester.getSize(find.byKey(const ValueKey('the list'))).width;
+
+  testWidgets('the ticket open when the app closed shows from the start, and '
+      'closes', (tester) async {
+    final nav = await pump(
+      tester,
+      saved: const SavedPlace(
+        nav: AppNavState(
+          rail: RailTarget.chat(),
+          ticketHistories: {
+            'chat': ['t2'],
+          },
+        ),
+      ),
+    );
+    expect(find.text('detail of t2'), findsOneWidget);
+    nav.closeTicket();
+    await tester.pumpAndSettle();
+    expect(find.text('detail of t2'), findsNothing);
+  });
 
   testWidgets('J and K walk the list, but not while typing', (tester) async {
     final nav = await pump(tester);

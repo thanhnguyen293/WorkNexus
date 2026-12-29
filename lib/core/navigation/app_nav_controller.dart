@@ -5,13 +5,15 @@ import '../domain/value_objects/provider_type.dart';
 import '../settings/app_settings.dart';
 import '../tools/tool_module.dart';
 import 'app_nav_state.dart';
+import 'saved_place.dart';
 import 'ticket_editor_route.dart';
 
 /// The one place that moves the app shell between views and overlays, so what
 /// must close when something opens is decided here rather than by each caller.
 class AppNavController extends Notifier<AppNavState> {
   @override
-  AppNavState build() => const AppNavState();
+  AppNavState build() =>
+      ref.read(savedPlaceProvider)?.nav ?? const AppNavState();
 
   // ---- Workspace & Account Selection ----
 
