@@ -12,7 +12,8 @@ import '../value_objects/sticker_file_name.dart';
 /// - `001.webp`…: how the bundled Pepe sets and every imported Telegram set
 ///   name their stickers, on any computer;
 /// - the name of a bundled sticker (`cam_on.png`), whatever its size: the
-///   sets were redrawn, so older sends differ.
+///   sets were redrawn, so older sends differ; also of one since taken out of
+///   its set, which older apps still send.
 ///
 /// The user's own stickers keep the name of the image they came from
 /// (`IMG_3403.JPG`), which a photo can share: only their marked sends count.
@@ -28,6 +29,8 @@ class IsStickerAttachment {
 
   final Set<String> _bundledNames;
 
+  /// Bundled stickers no longer in their set.
+  static const _retiredNames = {'thay_vo.png'};
   static const _reservedPrefix = 'worknexus-';
   static final _numbered = RegExp(r'^\d{3}\.webp$', caseSensitive: false);
 
@@ -36,6 +39,7 @@ class IsStickerAttachment {
       StickerFileName.isMarked(name) ||
           name.toLowerCase().startsWith(_reservedPrefix) ||
           _numbered.hasMatch(name) ||
+          _retiredNames.contains(name) ||
           _bundledNames.contains(name),
     _ => false,
   };

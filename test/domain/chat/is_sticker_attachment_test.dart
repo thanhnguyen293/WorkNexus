@@ -51,6 +51,10 @@ void main() {
     expect(isSticker(_image('worknexus-thayvo-demo-v1.png')), isTrue);
   });
 
+  test('a sticker taken out of its set, still sent by older apps', () {
+    expect(isSticker(_image('thay_vo.png')), isTrue);
+  });
+
   test('a numbered webp (Pepe or imported sets) is a sticker, any size', () {
     for (final size in [1208, 75486, 239026]) {
       expect(isSticker(_image('009.webp', size)), isTrue);

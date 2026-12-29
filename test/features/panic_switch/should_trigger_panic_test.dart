@@ -120,6 +120,11 @@ void main() {
     );
   });
 
+  test('keeps the names released apps send and listen for', () {
+    expect(PanicTrigger.release.stickerFileName, 'worknexus-thayvo-v1.png');
+    expect(PanicTrigger.demo.stickerFileName, 'worknexus-thayvo-demo-v1.png');
+  });
+
   test('tells the two stickers apart', () {
     expect(
       ShouldTriggerPanic.triggerOf(PanicSwitchConstants.stickerFileName),
