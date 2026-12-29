@@ -1471,7 +1471,7 @@
   "chatLocalApiHint": "Chương trình trên máy này, như MCP server của trợ lý AI, có thể gửi tin chat dưới tên bạn, tải thêm tin cũ và tải file, ảnh qua app này mà không cần mật khẩu. Chỉ bật khi bạn tin công cụ đó.",
   "mcpSetupOpen": "Kết nối công cụ AI (MCP)",
   "mcpSetupTitle": "Kết nối công cụ AI",
-  "mcpSetupIntro": "WorkNexus có sẵn một MCP server: thêm nó vào Claude hoặc trợ lý AI khác hỗ trợ MCP để xem danh sách, đọc, tìm tin chat ZenTao (và TBChat nếu máy có cài), gửi tin, tải thêm tin cũ và mở file, ảnh.",
+  "mcpSetupIntro": "WorkNexus có sẵn một MCP server: thêm nó vào Claude hoặc trợ lý AI khác hỗ trợ MCP để xem danh sách, đọc, tìm tin chat ZenTao, gửi tin, tải thêm tin cũ và mở file, ảnh.",
   "mcpSetupNodeFound": "Node.js {version} tại {path}",
   "mcpSetupNodeOld": "Node.js {version} quá cũ: MCP server cần bản {min} trở lên.",
   "mcpSetupNodeMissing": "Không tìm thấy Node.js. Cài Node.js {min} trở lên rồi mở lại hướng dẫn này.",
