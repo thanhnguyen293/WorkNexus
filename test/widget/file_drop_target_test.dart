@@ -169,4 +169,125 @@ void main() {
     await tester.pump();
     expect(overlays(), [0, 0]);
   });
+
+  group('a target covered by something', () {
+    late File file;
+    final under = <String>[];
+    final over = <String>[];
+
+    setUp(() {
+      final dir = Directory.systemTemp.createTempSync('drop_test');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      file = File('${dir.path}${Platform.pathSeparator}shot.png')
+        ..writeAsBytesSync([1, 2, 3]);
+      under.clear();
+      over.clear();
+    });
+
+    FileDropTarget target(String hint, List<String> got) => FileDropTarget(
+      hint: hint,
+      onDrop: (f) async => got.addAll(f.map((e) => e.name)),
+      child: const SizedBox.expand(),
+    );
+
+    Future<void> pump(WidgetTester tester, List<Widget> layers) =>
+        tester.pumpWidget(
+          MaterialApp(
+            theme: buildAppTheme(
+              variant: AppThemeVariant.light,
+              surface: SurfaceStyle.outline,
+              density: AppDensity.comfortable,
+            ),
+            home: Scaffold(
+              body: Stack(fit: StackFit.expand, children: layers),
+            ),
+          ),
+        );
+
+    double hint(WidgetTester tester, String text) => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(
+            of: find.text(text, skipOffstage: false),
+            matching: find.byType(AnimatedOpacity, skipOffstage: false),
+          ),
+        )
+        .opacity;
+
+    Future<void> drop(WidgetTester tester) async {
+      await tester.runAsync(() async {
+        await _fromOs(tester, 'performOperation', [file.path]);
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
+    }
+
+    // As a ticket opened over the chat: a dimmed area, then the panel with
+    // its comment box on the right half (400 of 800 wide).
+    List<Widget> ticketOverChat() => [
+      target('chat', under),
+      const Positioned(
+        left: 200,
+        right: 0,
+        top: 0,
+        bottom: 0,
+        child: ColoredBox(color: Color(0x80000000)),
+      ),
+      Positioned(
+        left: 400,
+        right: 0,
+        top: 0,
+        bottom: 0,
+        child: target('comment', over),
+      ),
+    ];
+
+    testWidgets('leaves the drop to the target in front', (tester) async {
+      await pump(tester, ticketOverChat());
+      await _fromOs(tester, 'entered', [600.0, 300.0]);
+      await tester.pump();
+      expect(hint(tester, 'comment'), 1);
+      expect(hint(tester, 'chat'), 0);
+      await drop(tester);
+      expect(over, ['shot.png']);
+      expect(under, isEmpty);
+    });
+
+    testWidgets('takes nothing dropped on what covers it', (tester) async {
+      await pump(tester, ticketOverChat());
+      await _fromOs(tester, 'entered', [300.0, 300.0]);
+      await drop(tester);
+      expect(over, isEmpty);
+      expect(under, isEmpty);
+    });
+
+    testWidgets('follows files moved between its open and covered parts', (
+      tester,
+    ) async {
+      await pump(tester, ticketOverChat());
+      await _fromOs(tester, 'entered', [300.0, 300.0]);
+      await tester.pump();
+      expect(hint(tester, 'chat'), 0);
+      await _fromOs(tester, 'updated', [100.0, 300.0]);
+      await tester.pump();
+      expect(hint(tester, 'chat'), 1);
+      await _fromOs(tester, 'updated', [300.0, 300.0]);
+      await tester.pump();
+      expect(hint(tester, 'chat'), 0);
+      await _fromOs(tester, 'updated', [100.0, 300.0]);
+      await drop(tester);
+      expect(under, ['shot.png']);
+    });
+
+    testWidgets('an offstage one takes nothing', (tester) async {
+      // As another place's ticket, kept built while the chat is shown.
+      await pump(tester, [
+        target('chat', under),
+        Offstage(child: target('comment', over)),
+      ]);
+      await _fromOs(tester, 'entered', [600.0, 300.0]);
+      await drop(tester);
+      expect(under, ['shot.png']);
+      expect(over, isEmpty);
+    });
+  });
 }

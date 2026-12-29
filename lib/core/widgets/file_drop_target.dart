@@ -1,5 +1,6 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -81,8 +82,32 @@ class _FileDropTargetState extends State<FileDropTarget> {
     super.dispose();
   }
 
+  /// Whether this is the target a click at [globalPosition] would land in.
+  ///
+  /// desktop_drop hands a drop to every target whose box holds the point,
+  /// covered or not: a chat under an open ticket would send a file dropped
+  /// on the ticket's comment, and a ticket set aside (offstage) would take
+  /// one dropped on the chat.
+  bool _isInFront(Offset globalPosition) {
+    final hits = HitTestResult();
+    WidgetsBinding.instance.hitTestInView(
+      hits,
+      globalPosition,
+      View.of(context).viewId,
+    );
+    for (final hit in hits.path) {
+      if (hit.target case RenderMetaData(
+        metaData: final _FileDropTargetState target,
+      )) {
+        return target == this;
+      }
+    }
+    return false;
+  }
+
   Future<void> _drop(DropDoneDetails details) async {
     _hover(false);
+    if (!_isInFront(details.globalPosition)) return;
     // Logged step by step: on Windows a drop that does nothing gives no other
     // clue to which step it stopped at.
     appTalker.info('Drop: ${details.files.length} item(s) dropped');
@@ -122,27 +147,33 @@ class _FileDropTargetState extends State<FileDropTarget> {
     final on = widget.enabled && TickerMode.valuesOf(context).enabled;
     final shown = _hovering || (on && (_zones?.value ?? 0) > 0);
     return DropTarget(
-      // desktop_drop hands a drop to every target whose box holds the point,
-      // shown or not, and the shell keeps hidden sections laid out under the
-      // visible one (their tickers off): a hidden chat would take a file
-      // dropped on a ticket's comment. Only a target on screen takes drops.
+      // The shell keeps hidden sections laid out under the visible one, their
+      // tickers off; those need not listen at all.
       enable: on,
-      onDragEntered: (_) => _hover(true),
+      onDragEntered: (d) => _hover(_isInFront(d.globalPosition)),
+      // What covers part of the target may start or end under the pointer.
+      onDragUpdated: (d) => _hover(_isInFront(d.globalPosition)),
       onDragExited: (_) => _hover(false),
       onDragDone: _drop,
-      child: Stack(
-        children: [
-          widget.child,
-          Positioned.fill(
-            child: IgnorePointer(
-              child: AnimatedOpacity(
-                opacity: shown ? 1 : 0,
-                duration: const Duration(milliseconds: 120),
-                child: _DropOverlay(hint: widget.hint, active: _hovering),
+      // Marks the target for [_isInFront]; translucent, so its empty parts
+      // count too while clicks go where they did.
+      child: MetaData(
+        metaData: this,
+        behavior: HitTestBehavior.translucent,
+        child: Stack(
+          children: [
+            widget.child,
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedOpacity(
+                  opacity: shown ? 1 : 0,
+                  duration: const Duration(milliseconds: 120),
+                  child: _DropOverlay(hint: widget.hint, active: _hovering),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
