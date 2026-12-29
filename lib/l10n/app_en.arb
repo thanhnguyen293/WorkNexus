@@ -2397,7 +2397,7 @@
   "chatLocalApiHint": "Programs on this computer, such as an AI assistant's MCP server, can send chat messages as you, load older history and download files and images through this app, without your password. Only turn this on for tools you trust.",
   "mcpSetupOpen": "Connect an AI tool (MCP)",
   "mcpSetupTitle": "Connect an AI tool",
-  "mcpSetupIntro": "WorkNexus comes with an MCP server: add it to Claude or another MCP-capable assistant, and it can list, read and search your ZenTao chats (and TBChat, when installed), send messages, load older history and open files and images.",
+  "mcpSetupIntro": "WorkNexus comes with an MCP server: add it to Claude or another MCP-capable assistant, and it can list, read and search your ZenTao chats, send messages, load older history and open files and images.",
   "mcpSetupNodeFound": "Node.js {version} at {path}",
   "@mcpSetupNodeFound": {
     "placeholders": {
