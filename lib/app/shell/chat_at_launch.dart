@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/domain/entities/account.dart';
 import '../../core/navigation/navigation_providers.dart';
+import '../../core/navigation/saved_place.dart';
 import '../../features/chat/presentation/providers/chat_providers.dart';
 
 /// Opens the chat when the app starts, once a chat account is known (a
-/// ZenTao account logs into its chat) — unless the user already went
-/// somewhere of their own: only the place the app picked by itself (the
+/// ZenTao account logs into its chat) — unless the app came back to where it
+/// was closed ([savedPlaceProvider]), or the user already went somewhere of
+/// their own: only the place the app picked by itself (the
 /// dashboard, or the first account the default selection opened) gives way.
 /// Runs once per launch.
 final launchChatProvider = Provider<void>((ref) {
@@ -25,8 +27,11 @@ final launchChatProvider = Provider<void>((ref) {
         ref.read(sortedActiveAccountsProvider),
       ).firstOrNull;
       final pickedByApp = switch (nav.rail) {
+        _ when nav.miniAppId != null => false,
         WorkspaceTarget() => !nav.userSelectedWorkspace,
-        AccountTarget(:final accountId) => accountId == firstAccount?.id,
+        AccountTarget(:final accountId) =>
+          accountId == firstAccount?.id &&
+              nav.rail != ref.read(savedPlaceProvider)?.nav.rail,
         _ => false,
       };
       if (pickedByApp) ref.read(appNavProvider.notifier).selectChat();

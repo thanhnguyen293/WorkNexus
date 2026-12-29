@@ -41,7 +41,15 @@ class _DetailOverlayState extends ConsumerState<DetailOverlay>
   @override
   void initState() {
     super.initState();
-    _c = AnimationController(vsync: this, duration: AppMotion.slow);
+    // A ticket open from the start (the one open when the app closed) shows
+    // at once.
+    final nav = ref.read(appNavProvider);
+    _shown = _tops(nav);
+    _c = AnimationController(
+      vsync: this,
+      duration: AppMotion.slow,
+      value: nav.openTicketId == null ? 0 : 1,
+    );
   }
 
   @override

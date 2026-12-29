@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show Brightness;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,8 +121,8 @@ class ZenTaoDocSyncException implements Exception {
 /// The document open in the reader, as its library and id.
 typedef ZenTaoOpenDoc = ({String libId, String docId});
 
-/// The document open for each account, kept for the session apart from the
-/// location's scope — which a trip to Tasks or Bugs clears — so coming back
+/// The document open for each account, kept (across restarts too) apart from
+/// the location's scope — which a trip to Tasks or Bugs clears — so coming back
 /// to Docs shows the document left open.
 final zentaoOpenDocProvider =
     NotifierProvider<ZenTaoOpenDocs, Map<String, ZenTaoOpenDoc>>(
@@ -130,10 +131,38 @@ final zentaoOpenDocProvider =
 
 class ZenTaoOpenDocs extends Notifier<Map<String, ZenTaoOpenDoc>> {
   @override
-  Map<String, ZenTaoOpenDoc> build() => const {};
+  Map<String, ZenTaoOpenDoc> build() =>
+      _decode(ref.read(appSettingsProvider).viewModes[_settingsKey]);
 
-  void open(String accountId, String libId, String docId) =>
-      state = {...state, accountId: (libId: libId, docId: docId)};
+  void open(String accountId, String libId, String docId) {
+    state = {...state, accountId: (libId: libId, docId: docId)};
+    ref
+        .read(appSettingsProvider.notifier)
+        .setViewMode(
+          _settingsKey,
+          jsonEncode({
+            for (final MapEntry(:key, :value) in state.entries)
+              key: [value.libId, value.docId],
+          }),
+        );
+  }
+
+  // Beside the recent products and executions (see recordRecentProducts).
+  static const _settingsKey = 'zentao.openDocs';
+
+  static Map<String, ZenTaoOpenDoc> _decode(String? raw) {
+    if (raw == null) return const {};
+    try {
+      return {
+        if (jsonDecode(raw) case final Map<String, dynamic> all)
+          for (final MapEntry(:key, :value) in all.entries)
+            if (value case [final String libId, final String docId])
+              key: (libId: libId, docId: docId),
+      };
+    } on FormatException {
+      return const {};
+    }
+  }
 }
 
 /// The Docs tree's filter text per account, kept for the session.

@@ -115,6 +115,23 @@ void main() {
     expect((scope(c), execution(c)), ('50', '50'));
   });
 
+  testWidgets('after a restart, the execution left open comes back over a '
+      'pinned one', (tester) async {
+    final c = await pump(
+      tester,
+      scope: '9',
+      settings: const AppSettings(
+        pinnedExecutions: [_pinned],
+        viewModes: {
+          'zentao.recent.tasks.zt':
+              '[{"accountId":"zt","projectId":"1","executionId":"9","name":"S9"}]',
+        },
+      ),
+    );
+
+    expect((scope(c), execution(c)), ('9', '9'));
+  });
+
   testWidgets('a picked execution stays', (tester) async {
     final c = await pump(
       tester,

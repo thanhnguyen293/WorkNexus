@@ -5,6 +5,7 @@ import 'package:work_nexus/app/shell/chat_at_launch.dart';
 import 'package:work_nexus/core/domain/entities/account.dart';
 import 'package:work_nexus/core/domain/value_objects/provider_type.dart';
 import 'package:work_nexus/core/navigation/navigation_providers.dart';
+import 'package:work_nexus/core/navigation/saved_place.dart';
 import 'package:work_nexus/features/chat/presentation/providers/chat_providers.dart';
 
 const _first = Account(
@@ -24,7 +25,7 @@ void main() {
   late StateProvider<String?> chatAccount;
   late ProviderContainer container;
 
-  setUp(() {
+  void start({SavedPlace? saved}) {
     chatAccount = StateProvider<String?>((ref) => null);
     container = ProviderContainer(
       overrides: [
@@ -32,10 +33,13 @@ void main() {
           (ref) => ref.watch(chatAccount),
         ),
         sortedActiveAccountsProvider.overrideWithValue([_first, _second]),
+        savedPlaceProvider.overrideWithValue(saved),
       ],
     );
     container.listen(launchChatProvider, (_, _) {});
-  });
+  }
+
+  setUp(start);
   tearDown(() => container.dispose());
 
   AppNavController nav() => container.read(appNavProvider.notifier);
@@ -64,6 +68,29 @@ void main() {
     nav().selectAccount(_second.id);
     await chatArrives();
     expect(rail(), const RailTarget.account('zt2'));
+  });
+
+  test(
+    'the place the app was closed on stays, the first account too',
+    () async {
+      container.dispose();
+      start(
+        saved: const SavedPlace(
+          nav: AppNavState(rail: RailTarget.account('zt1')),
+        ),
+      );
+      await chatArrives();
+      expect(rail(), const RailTarget.account('zt1'));
+    },
+  );
+
+  test('so does the mini app it was closed on', () async {
+    container.dispose();
+    start(
+      saved: const SavedPlace(nav: AppNavState(miniAppId: 'm1')),
+    );
+    await chatArrives();
+    expect(container.read(openMiniAppIdProvider), 'm1');
   });
 
   test('only at launch: leaving the chat later is not undone', () async {

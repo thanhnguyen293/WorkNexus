@@ -31,6 +31,7 @@ import '../../tools/zentao/presentation/spotlight/zentao_spotlight_shortcut.dart
 import 'account_sync_at_launch.dart';
 import 'app_nav_rail.dart';
 import 'chat_at_launch.dart';
+import 'place_keeper.dart';
 import 'title_bar.dart';
 import 'tool_pane_host.dart';
 import 'viewport.dart';
@@ -85,69 +86,73 @@ class AppShell extends ConsumerWidget {
     // A mini app, like the editor, takes the whole area beside the rail.
     final miniAppOnScreen = ref.watch(miniAppOnScreenProvider);
 
-    return WhatsNewAtLaunch(
-      child: PanicSwitchListener(
-        child: AccountSyncAtLaunch(
-          child: ChatAtLaunch(
-            child: BoardFilterKeepAlive(
-              child: TicketLinkHandler(
-                child: ChatNotificationListener(
-                  child: NotificationAlerts(
-                    child: ChatAppBadge(
-                      child: StickerImportListener(
-                        child: Scaffold(
-                          backgroundColor: c.background,
-                          // A focused node from the start, so keys reach the
-                          // shortcuts of the focus tree before a click.
-                          body: Focus(
-                            autofocus: true,
-                            child: Column(
-                              children: [
-                                TitleBar(assignedCount: assigned),
-                                Expanded(
-                                  child: Stack(
-                                    children: [
-                                      const ZenTaoProfileStartup(),
-                                      const ChatPrivacyShortcut(),
-                                      const ZenTaoSpotlightShortcut(),
-                                      Row(
-                                        children: [
-                                          const AppNavRail(),
-                                          // Mounted throughout, so each place's
-                                          // column outlives the editor or a mini
-                                          // app taking the area.
-                                          ToolPaneHost(
-                                            nav: nav,
-                                            hidden:
-                                                editor != null ||
-                                                miniAppOnScreen,
+    return PlaceKeeper(
+      child: WhatsNewAtLaunch(
+        child: PanicSwitchListener(
+          child: AccountSyncAtLaunch(
+            child: ChatAtLaunch(
+              child: BoardFilterKeepAlive(
+                child: TicketLinkHandler(
+                  child: ChatNotificationListener(
+                    child: NotificationAlerts(
+                      child: ChatAppBadge(
+                        child: StickerImportListener(
+                          child: Scaffold(
+                            backgroundColor: c.background,
+                            // A focused node from the start, so keys reach the
+                            // shortcuts of the focus tree before a click.
+                            body: Focus(
+                              autofocus: true,
+                              child: Column(
+                                children: [
+                                  TitleBar(assignedCount: assigned),
+                                  Expanded(
+                                    child: Stack(
+                                      children: [
+                                        const ZenTaoProfileStartup(),
+                                        const ChatPrivacyShortcut(),
+                                        const ZenTaoSpotlightShortcut(),
+                                        Row(
+                                          children: [
+                                            const AppNavRail(),
+                                            // Mounted throughout, so each place's
+                                            // column outlives the editor or a mini
+                                            // app taking the area.
+                                            ToolPaneHost(
+                                              nav: nav,
+                                              hidden:
+                                                  editor != null ||
+                                                  miniAppOnScreen,
+                                            ),
+                                            const Expanded(child: Viewport()),
+                                            const PinnedDetailSpace(),
+                                          ],
+                                        ),
+                                        NotificationsPanel(
+                                          leftInset: AppNavRail.widthOf(
+                                            context,
                                           ),
-                                          const Expanded(child: Viewport()),
-                                          const PinnedDetailSpace(),
-                                        ],
-                                      ),
-                                      NotificationsPanel(
-                                        leftInset: AppNavRail.widthOf(context),
-                                      ),
-                                      const DetailOverlay(),
-                                      const QuickSettingsSidePanel(
-                                        generalSections: [
-                                          HolidayQuickSettings(),
-                                          LocalCacheQuickSettings(),
-                                        ],
-                                        chatSections: [
-                                          ChatAppearanceSettings(),
-                                          ChatAutoDownloadSettings(),
-                                          ChatNotificationSettings(),
-                                          ChatPrivacySettings(),
-                                          ChatLocalApiSettings(),
-                                        ],
-                                      ),
-                                      const TalkerDebugOverlay(),
-                                    ],
+                                        ),
+                                        const DetailOverlay(),
+                                        const QuickSettingsSidePanel(
+                                          generalSections: [
+                                            HolidayQuickSettings(),
+                                            LocalCacheQuickSettings(),
+                                          ],
+                                          chatSections: [
+                                            ChatAppearanceSettings(),
+                                            ChatAutoDownloadSettings(),
+                                            ChatNotificationSettings(),
+                                            ChatPrivacySettings(),
+                                            ChatLocalApiSettings(),
+                                          ],
+                                        ),
+                                        const TalkerDebugOverlay(),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
