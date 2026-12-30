@@ -9,6 +9,18 @@ abstract final class PanicSwitchConstants {
   /// demo never sets off the team's switch.
   static const demoStickerFileName = 'worknexus-thayvo-demo-v1.png';
 
+  /// The stickers chats show covered until they are clicked: the switch's own,
+  /// and the one of the same picture that used to be in [stickerPack].
+  static const coveredStickerNames = {
+    stickerFileName,
+    demoStickerFileName,
+    'thay_vo.png',
+  };
+
+  /// The picture a covered sticker shows once clicked. It is never uploaded:
+  /// the switch sends another one, which is all other apps get to see.
+  static const coveredStickerPicture = 'assets/hidden_stickers/thay_vo.png';
+
   /// The feature is only offered to people signed in to this ZenTao.
   static const zentaoBaseUrl = 'https://zentao.oasoft.xyz:4433/zentao';
 
