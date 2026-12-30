@@ -72,10 +72,13 @@ class _ThreadPaneState extends ConsumerState<ThreadPane> {
     if (unread != null) {
       ref.read(chatUnreadOnOpenProvider(t).notifier).state = unread;
     }
-    // Membership may have changed since it was kept.
-    ref
-      ..invalidate(chatMembersProvider(t))
-      ..invalidate(chatMemberCountProvider(t));
+    // Membership may have changed since it was kept. Not while it loads: a
+    // first open is asking for it already. Checked for existence first, as
+    // reading it would ask for the members of a one-to-one chat.
+    final members = chatMembersProvider(t);
+    if (ref.exists(members) && !ref.read(members).isLoading) {
+      ref.invalidate(members);
+    }
     final refreshed = await controller.refresh(t.accountId, t.chatGid);
     if (refreshed case Err(:final failure)) {
       if (mounted) showChatFailure(context, failure);

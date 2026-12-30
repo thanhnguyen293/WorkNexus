@@ -261,9 +261,6 @@ abstract class ChatRepository implements ChatRuntimeSettings {
     String fileName,
   );
 
-  /// How many members a chat has (`chatGetMembers`).
-  Future<Result<int>> memberCount(String accountId, String chatGid);
-
   /// The signed-in user's id for [accountId] (null until logged in once).
   Stream<int?> watchSelfUserId(String accountId);
 
