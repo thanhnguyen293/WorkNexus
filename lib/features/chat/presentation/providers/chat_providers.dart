@@ -450,8 +450,11 @@ final chatDownloadingProvider = StateProvider<Set<ChatAttachmentKey>>(
   (ref) => const {},
 );
 
-/// User ids of a group's members. Kept once known, like their count (see
-/// [chatMemberCountProvider]): what shows them has them at once.
+/// User ids of a group's members; how many there are is counted from these.
+///
+/// Kept once known: switching chats otherwise refetched them each time and
+/// the header's "N members" blinked out while they loaded. Opening a chat
+/// refreshes them in place (the old ones show meanwhile).
 final chatMembersProvider = FutureProvider.autoDispose
     .family<Result<List<int>>, ChatThreadKey>((ref, key) async {
       final result = await ref
@@ -516,20 +519,6 @@ final chatVideoDurationProvider = FutureProvider.autoDispose
       return ref
           .watch(chatRepositoryProvider)
           .videoDuration(key.accountId, key.video);
-    });
-
-/// Member count of a chat (header subtitle); refetched when the chat opens.
-///
-/// Kept once known: switching chats otherwise refetched it each time and
-/// the header's "N members" blinked out while it loaded. Opening a chat
-/// refreshes it in place (the old count shows meanwhile).
-final chatMemberCountProvider = FutureProvider.autoDispose
-    .family<Result<int>, ChatThreadKey>((ref, key) async {
-      final result = await ref
-          .watch(chatRepositoryProvider)
-          .memberCount(key.accountId, key.chatGid);
-      if (result is Ok) ref.keepAlive();
-      return result;
     });
 
 /// How many members of a group are online; null until its members are known.

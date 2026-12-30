@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/error/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -70,12 +69,16 @@ class ChatHeaderSubtitle extends ConsumerWidget {
   }
 
   String? _membersLine(AppL10n l, WidgetRef ref) {
-    // `value`, not `asData`: keeps the last count while it refreshes.
-    final members = ref.watch(chatMemberCountProvider(thread)).value;
-    if (members is! Ok<int>) return null;
+    // `value`, not `asData`: keeps the last count while they refresh.
+    final count = ref.watch(
+      chatMembersProvider(
+        thread,
+      ).select((members) => members.value?.valueOrNull?.length),
+    );
+    if (count == null) return null;
     final online = ref.watch(chatOnlineCountProvider(thread));
     return [
-      l.chatMembers(members.value),
+      l.chatMembers(count),
       if (online != null) l.chatOnlineCount(online),
     ].join(', ');
   }

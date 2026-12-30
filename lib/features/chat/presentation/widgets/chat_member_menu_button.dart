@@ -124,9 +124,7 @@ class ChatMemberMenuButton extends ConsumerWidget {
       case Ok():
         if (action == _MemberAction.remove) {
           // Members are fetched on demand, not stored: ask again.
-          ref
-            ..invalidate(chatMembersProvider(thread))
-            ..invalidate(chatMemberCountProvider(thread));
+          ref.invalidate(chatMembersProvider(thread));
           showChatSnack(context, l.chatMemberRemoved);
         } else if (action == _MemberAction.transferOwner) {
           showChatSnack(context, l.chatOwnerTransferred);

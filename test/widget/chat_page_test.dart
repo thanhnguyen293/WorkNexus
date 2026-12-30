@@ -286,7 +286,12 @@ class _FakeChatRepository implements ChatRepository, ChatGroupRepository {
   List<int> memberIds = const [];
 
   @override
-  Future<Result<List<int>>> members(String a, String c) async => Ok(memberIds);
+  Future<Result<List<int>>> members(String a, String c) async {
+    calls.add('members $c');
+    // As slow as a server: still on its way when the chat has opened.
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    return Ok(memberIds);
+  }
 
   @override
   Stream<List<ChatConversation>> watchConversations(String accountId) =>
@@ -614,9 +619,6 @@ class _FakeChatRepository implements ChatRepository, ChatGroupRepository {
   @override
   Future<Result<Uint8List>> videoThumbnail(String a, MessageContent v) async =>
       const Err(NotFoundFailure('none'));
-
-  @override
-  Future<Result<int>> memberCount(String a, String c) async => const Ok(3);
 }
 
 /// Keeps whether the side panel shows, as the saved setting does.
@@ -1050,6 +1052,33 @@ void main() {
     expect(find.text('xin chào', findRichText: true), findsOneWidget);
     expect(find.text('hi @Thanh', findRichText: true), findsWidgets);
     expect(find.text('Dyno'), findsWidgets, reason: 'sender shown in groups');
+  });
+
+  testWidgets('opening a group asks for its members once, and once more when '
+      'it is opened again', (tester) async {
+    int asked() => repo.calls.where((c) => c == 'members g1').length;
+    final header = find.byType(ChatThreadHeader);
+    Finder count(int n) =>
+        find.descendant(of: header, matching: find.textContaining('$n member'));
+
+    repo.memberIds = const [31, 40];
+    await pumpChat(tester);
+    repo.calls.clear();
+    await openTeamChat(tester);
+    expect(asked(), 1);
+    expect(count(2), findsOneWidget);
+
+    await tester.tap(find.text('Dyno').first);
+    await tester.pumpAndSettle();
+    repo.calls.clear();
+    repo.memberIds = const [31, 40, 41];
+    // The chat list's, not the one among the groups in common.
+    await tester.tap(find.text('VN Mobile Team').first);
+    await tester.pump();
+    expect(count(2), findsOneWidget, reason: 'the last count meanwhile');
+    await tester.pumpAndSettle();
+    expect(asked(), 1);
+    expect(count(3), findsOneWidget);
   });
 
   testWidgets('switching chats keeps the background, not the message list', (

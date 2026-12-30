@@ -831,13 +831,6 @@ class XxdChatRepository implements ChatRepository {
   }
 
   @override
-  Future<Result<int>> memberCount(String accountId, String chatGid) async =>
-      switch (await members(accountId, chatGid)) {
-        Ok(:final value) => Ok(value.length),
-        Err(:final failure) => Err(failure),
-      };
-
-  @override
   Future<Result<ChatCacheUsage>> cacheUsage() => _cache.usage();
 
   @override

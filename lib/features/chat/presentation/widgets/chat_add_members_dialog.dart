@@ -86,9 +86,7 @@ class _ChatAddMembersDialogState extends ConsumerState<ChatAddMembersDialog> {
     switch (result) {
       case Ok():
         // Members are fetched on demand, not stored: ask again.
-        ref
-          ..invalidate(chatMembersProvider(widget.thread))
-          ..invalidate(chatMemberCountProvider(widget.thread));
+        ref.invalidate(chatMembersProvider(widget.thread));
         showChatSnack(context, AppL10n.of(context).chatMembersAdded);
         Navigator.of(context).pop();
       case Err(:final failure):

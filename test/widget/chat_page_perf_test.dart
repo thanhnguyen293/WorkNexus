@@ -152,9 +152,6 @@ class _Repo extends Fake implements ChatRepository, ChatGroupRepository {
       const Ok([1, 2, 3, 4, 5]);
 
   @override
-  Future<Result<int>> memberCount(String a, String c) async => const Ok(5);
-
-  @override
   Future<Result<Map<String, String>>> roleNames(String a) async => const Ok({});
 
   @override
