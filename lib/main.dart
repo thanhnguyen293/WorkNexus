@@ -14,6 +14,7 @@ import 'app/tool_registry.dart';
 import 'core/data/mappers/mappers.dart';
 import 'core/database/database.dart';
 import 'core/database/database_seeder.dart';
+import 'core/di/covered_stickers.dart';
 import 'core/di/hidden_sticker_packs.dart';
 import 'core/di/person_directory_provider.dart';
 import 'core/di/providers.dart';
@@ -168,6 +169,16 @@ Future<void> main(List<String> arguments) async {
           (ref) => ref.watch(panicSwitchOnProvider)
               ? const <String>{}
               : const {PanicSwitchConstants.stickerPack},
+        ),
+        // Its own sticker is covered in chats, for everyone; only where the
+        // feature is on does a click show the team's picture.
+        coveredStickerNamesProvider.overrideWithValue(
+          PanicSwitchConstants.coveredStickerNames,
+        ),
+        coveredStickerPictureProvider.overrideWith(
+          (ref) => ref.watch(panicSwitchOnProvider)
+              ? PanicSwitchConstants.coveredStickerPicture
+              : null,
         ),
         // A ticket's "Send to chat" opens chat's picker without importing it.
         sendToChatProvider.overrideWithValue(SendToChatDialog.show),

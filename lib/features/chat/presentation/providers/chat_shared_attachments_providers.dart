@@ -5,6 +5,7 @@ import '../../domain/entities/chat_sticker.dart';
 import '../../domain/usecases/is_sticker_attachment.dart';
 import 'chat_media_stickers_providers.dart';
 import 'chat_providers.dart';
+import 'covered_sticker_providers.dart';
 import 'sticker_providers.dart';
 
 /// Tells the stickers sent in chats from shared photos, by file name. Needs
@@ -22,12 +23,21 @@ final stickerAttachmentTestProvider =
 /// A chat's image and file messages ([chatAttachmentsProvider]) without the
 /// stickers sent in it, unless the user shows them
 /// ([chatMediaShowsStickersProvider]): what "Files & media" and the media
-/// viewers list.
+/// viewers list. A sticker that is covered in the chat is never listed: it
+/// would show here.
 final chatSharedAttachmentsProvider = Provider.autoDispose
     .family<AsyncValue<List<ChatMessage>>, ChatThreadKey>((ref, key) {
       // All watched up front, so they load together; the library also while
       // stickers show, so hiding them again is instant.
-      final attachments = ref.watch(chatAttachmentsProvider(key));
+      final covered = ref.watch(coveredStickerTestProvider);
+      final attachments = ref
+          .watch(chatAttachmentsProvider(key))
+          .whenData(
+            (all) => [
+              for (final m in all)
+                if (!covered(m.content)) m,
+            ],
+          );
       final test = ref.watch(stickerAttachmentTestProvider);
       final shows = ref.watch(chatMediaShowsStickersProvider);
       // Until the choice is known: a list that would jump once it is.

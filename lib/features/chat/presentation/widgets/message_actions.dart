@@ -10,6 +10,7 @@ import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/chat_message_reaction.dart';
 import '../../domain/value_objects/message_content.dart';
 import '../providers/chat_providers.dart';
+import '../providers/covered_sticker_providers.dart';
 import '../providers/message_translation_controller.dart';
 import 'attachment_download.dart';
 import 'chat_labels.dart';
@@ -33,6 +34,8 @@ List<MessageAction> messageActions(
   final controller = ref.read(chatControllerProvider);
   final serverId = message.serverId;
   final chat = (accountId: message.accountId, chatGid: message.chatGid);
+  // Saving would name a sticker that is covered in the chat.
+  final covered = ref.watch(coveredStickerTestProvider)(message.content);
   final canPin =
       serverId != null &&
       !message.deleted &&
@@ -94,7 +97,7 @@ List<MessageAction> messageActions(
         },
       ),
     if (message.content case final ImageContent image
-        when serverId != null && !message.deleted)
+        when serverId != null && !message.deleted && !covered)
       (
         icon: LucideIcons.download300,
         tooltip: l.chatSaveAs,
@@ -160,7 +163,7 @@ List<MessageAction> messageActions(
             ),
       ),
     if (message.content case final ImageContent image
-        when serverId != null && !message.deleted)
+        when serverId != null && !message.deleted && !covered)
       (
         icon: LucideIcons.sticker300,
         tooltip: l.chatSaveSticker,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:work_nexus/core/di/covered_stickers.dart';
 import 'package:work_nexus/core/error/failure.dart';
 import 'package:work_nexus/core/error/result.dart';
 import 'package:work_nexus/features/chat/domain/entities/chat_message.dart';
@@ -96,10 +97,14 @@ void main() {
     ).thenAnswer((_) async => const Ok(null));
   });
 
-  ProviderContainer container({bool stickersMissing = false}) {
+  ProviderContainer container({
+    bool stickersMissing = false,
+    Set<String> covered = const {},
+  }) {
     final c = ProviderContainer(
       overrides: [
         chatRepositoryProvider.overrideWithValue(chats),
+        coveredStickerNamesProvider.overrideWithValue(covered),
         chatMediaStickersPreferenceProvider.overrideWithValue(preference),
         if (stickersMissing)
           stickerRepositoryProvider.overrideWith(
@@ -133,6 +138,14 @@ void main() {
 
     expect(mediaOf(all), ['a', 'e']);
     expect(splitChatAttachments(all).files.map((m) => m.gid), ['g']);
+  });
+
+  test('a covered sticker is not listed even while stickers show', () async {
+    when(preference.isShown).thenAnswer((_) async => const Ok(true));
+
+    final all = await shared(container(covered: {'worknexus-thayvo-v1.png'}));
+
+    expect(mediaOf(all), ['a', 'b', 'c', 'd', 'e']);
   });
 
   test('an unreadable sticker library leaves only the bundled names '

@@ -17,6 +17,7 @@ import '../../domain/usecases/list_message_links.dart';
 import '../../domain/value_objects/message_content.dart';
 import '../providers/chat_providers.dart';
 import '../providers/chat_work_providers.dart';
+import '../providers/covered_sticker_providers.dart';
 import 'chat_labels.dart';
 import 'chat_link_thumb.dart';
 import 'chat_privacy_mask.dart';
@@ -42,6 +43,7 @@ class PinnedMessageContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final content = message.content;
     final media = !message.deleted && ReplyMediaThumb.shows(content);
+    final covered = ref.watch(coveredStickerTestProvider)(content);
     final links = const ListMessageLinks()(message);
     final url =
         links.tickets.firstOrNull ??
@@ -81,12 +83,13 @@ class PinnedMessageContent extends ConsumerWidget {
                 content: content,
               ),
               title: switch (content) {
-                ImageContent(:final name) => name,
+                // A covered sticker's name would say what it is.
+                ImageContent(:final name) when !covered => name,
                 FileContent(:final name) => name,
                 _ => text,
               },
               detail: switch (content) {
-                ImageContent(:final size) => formatFileSize(size),
+                ImageContent(:final size) when !covered => formatFileSize(size),
                 FileContent(:final size) => formatFileSize(size),
                 _ => '',
               },

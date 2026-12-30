@@ -11,6 +11,7 @@ import '../../domain/entities/chat_user.dart';
 import '../../domain/usecases/find_run_starts.dart';
 import '../providers/chat_providers.dart';
 import '../providers/chat_unread_providers.dart';
+import '../providers/covered_sticker_providers.dart';
 import 'chat_style.dart';
 import 'chat_typing_bubble.dart';
 import 'list_extent_estimate.dart';
@@ -208,6 +209,8 @@ class _MessageListState extends ConsumerState<MessageList>
         (_) => MessageJump.take(chatJumpRequestProvider(t), ref, jumpTo),
       );
     }
+    // Kept alive while the chat is open.
+    ref.listen(uncoveredStickersProvider(t), (_, _) {});
     // Kept alive for [_onMessages]. A jump window: nobody types into it.
     ref.watch(chatSelfUserIdProvider(t.accountId));
     final inWindow = ref.watch(chatMessageWindowProvider(t)) is AroundWindow;

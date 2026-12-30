@@ -9,12 +9,14 @@ import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../domain/value_objects/message_content.dart';
 import '../providers/chat_providers.dart';
+import '../providers/covered_sticker_providers.dart';
 import 'chat_cover_decode.dart';
 import 'chat_labels.dart';
 
 /// The small square beside a quoted message (reply quote, reply draft) when
 /// it carries media: an image's thumbnail, a video's preview frame with a
-/// play glyph, or a file's extension. Nothing for other content.
+/// play glyph, or a file's extension. A covered sticker shows as one, and
+/// nothing for other content.
 class ReplyMediaThumb extends ConsumerWidget {
   const ReplyMediaThumb({
     super.key,
@@ -49,6 +51,19 @@ class ReplyMediaThumb extends ConsumerWidget {
       );
     }
     if (!shows(content)) return const SizedBox.shrink();
+    if (ref.watch(coveredStickerTestProvider)(content)) {
+      return Container(
+        width: side,
+        height: side,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: c.skeleton, borderRadius: radius),
+        child: Icon(
+          LucideIcons.eyeOff300,
+          color: c.textSecondary,
+          size: context.sizes.iconMd,
+        ),
+      );
+    }
     final bytes = switch (content) {
       ImageContent() => ref.watch(
         chatAttachmentProvider((
